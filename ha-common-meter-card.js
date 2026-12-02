@@ -44,7 +44,9 @@ function normalizeConfig(config) {
   if (!Object.prototype.hasOwnProperty.call(result, "show_battery_signal_values")) result.show_battery_signal_values = CARD_DEFAULTS.show_battery_signal_values;
   if (!Array.isArray(result.channels)) result.channels = [];
   result.channels = result.channels.map(function (channel, index) {
-    return Object.assign({id: "channel-" + index}, channel || {});
+    const normalized = Object.assign({id: "channel-" + index, coefficient: 1}, channel || {});
+    if (normalized.coefficient === undefined || normalized.coefficient === null || normalized.coefficient === "") normalized.coefficient = 1;
+    return normalized;
   });
   return result;
 }
@@ -104,11 +106,12 @@ class CommonMeterCard extends HTMLElement {
     const value = numberValue(this._hass, sensor);
     const correction = correctionEntity ? numberValue(this._hass, correctionEntity) : null;
     const nativeValue = numberValue(this._hass, numberEntity);
-    const correctedNative = nativeValue == null || correction == null ? null : nativeValue + correction;
-    const coefficient = value != null && value !== 0 && correctedNative != null
-      ? correctedNative / value
+    const configuredCoefficient = channel.coefficient === undefined || channel.coefficient === null || channel.coefficient === ""
+      ? 1
+      : Number(channel.coefficient);
+    const validCoefficient = Number.isFinite(configuredCoefficient) && configuredCoefficient > 0
+      ? configuredCoefficient
       : null;
-    const validCoefficient = Number.isFinite(coefficient) && coefficient > 0 ? coefficient : null;
     const correctionAttributes = entityAttributes(this._hass, correctionEntity);
     let correctionMin = Number(correctionAttributes.min);
     let correctionMax = Number(correctionAttributes.max);
@@ -134,10 +137,10 @@ class CommonMeterCard extends HTMLElement {
       correctionStep: correctionStep,
       nativeValue: nativeValue,
       coefficient: validCoefficient,
-      displayCorrection: validCoefficient == null || correction == null ? null : correction / validCoefficient,
+      displayCorrection: validCoefficient == null || correction == null ? null : correction * validCoefficient,
       newValue: value,
-      currentValue: nativeValue == null || validCoefficient == null ? null : nativeValue / validCoefficient,
-      writeValue: value == null || validCoefficient == null ? null : roundValue(value * validCoefficient),
+      currentValue: nativeValue == null || validCoefficient == null ? null : nativeValue * validCoefficient,
+      writeValue: nativeValue == null || correction == null ? null : roundValue(nativeValue + correction),
       unit: sensorState && sensorState.attributes ? sensorState.attributes.unit_of_measurement || "" : "",
       lastChanged: sensorState ? sensorState.last_changed || "" : "",
       lastUpdated: sensorState ? sensorState.last_updated || "" : ""
@@ -501,6 +504,7 @@ class CommonMeterCardEditor extends HTMLElement {
       {name: "color", label: "Цвет иконки", required: false, selector: {color_rgb: {}}},
       {name: "sensor", label: "Сенсор показаний", required: false, selector: this._entitySelector("sensor", deviceId, false)},
       {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, required: false, selector: this._entitySelector(null, deviceId, true)},
+      {name: "coefficient", label: "Коэффициент пересчёта для отображения", required: false, selector: {number: {min: 0.000001, max: 1000000, step: 0.000001, mode: "box"}}},
       {name: "correction", label: "Корректировка", required: false, selector: this._entitySelector("input_number")},
       {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", required: false, selector: {boolean: {}}}
     ];
@@ -537,6 +541,7 @@ class CommonMeterCardEditor extends HTMLElement {
         color: "",
         sensor: "",
         number: "",
+        coefficient: 1,
         correction: "",
         allow_device_correction: false
       });
@@ -578,6 +583,7 @@ class CommonMeterCardEditor extends HTMLElement {
     const channelIndex = Number(formKey.split("-")[1]);
     if (!Number.isInteger(channelIndex) || !this._config.channels[channelIndex]) return;
     const channels = this._config.channels.slice();
+    if (values.coefficient === "") values.coefficient = 1;
     channels[channelIndex] = Object.assign({}, channels[channelIndex], values);
     this._updateConfig({channels: channels});
   }
