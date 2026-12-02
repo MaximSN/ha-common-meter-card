@@ -648,7 +648,8 @@ class WaterMeterCardEditor extends HTMLElement {
     const data = {};
     schema.forEach(function (item) {
       if (Object.prototype.hasOwnProperty.call(source || {}, item.name)) {
-        data[item.name] = source[item.name];
+        const value = source[item.name];
+        data[item.name] = value === undefined || value === null ? "" : value;
       } else {
         data[item.name] = "";
       }
