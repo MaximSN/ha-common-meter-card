@@ -558,6 +558,11 @@ class WaterMeterCardEditor extends HTMLElement {
         values.battery_sensor = detected.battery || "";
         values.signal_sensor = detected.signal || "";
       }
+      if (previousDevice !== nextDevice) {
+        values.channels = this._config.channels.map(function (channel) {
+          return Object.assign({}, channel, {sensor: "", number: ""});
+        });
+      }
       this._updateConfig(values);
       if (previousDevice !== nextDevice) this._renderForms();
       return;
