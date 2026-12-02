@@ -166,6 +166,7 @@ class WaterMeterCard extends HTMLElement {
     if (config.battery_sensor) indicators += this._renderIndicator("battery", battery, showNumbers, config.battery_sensor);
     if (config.signal_sensor) indicators += this._renderIndicator("signal", signal, showNumbers, config.signal_sensor);
     const canWrite = channels.some(this._canWriteChannel.bind(this));
+    const canOpenDialog = channels.some(function (channel) { return !!channel.correctionEntity; });
     const title = config.name || "";
     const html = '<style>' +
       ':host{display:block;color:var(--primary-text-color)}ha-card{padding:16px;overflow:hidden}' +
@@ -182,7 +183,7 @@ class WaterMeterCard extends HTMLElement {
       'button:disabled{opacity:.4;cursor:default}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.actions button{border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}.cancel{background:var(--secondary-background-color);color:var(--primary-text-color)}.confirm{background:var(--primary-color);color:var(--text-primary-color,#fff)}' +
       '@media(max-width:480px){ha-card{padding:12px}.head{gap:7px}.device{gap:6px}.meter{gap:5px}.label,.meter-no,.value{font-size:14px}.correction{font-size:12px}.buttons button{width:23px;height:23px}th,td{padding:7px 3px;font-size:11px}}' +
       '</style><ha-card><div class="head"><div class="room">' + esc(title) + '</div><div class="device">' + indicators + '</div>' +
-      '<button class="settings" title="Корректировки показаний" aria-label="Корректировки показаний" ' + (!canWrite || this._busy ? "disabled" : "") + '><ha-icon icon="mdi:cog"></ha-icon></button></div>' +
+      '<button class="settings" title="Корректировки показаний" aria-label="Корректировки показаний" ' + (!canOpenDialog || this._busy ? "disabled" : "") + '><ha-icon icon="mdi:cog"></ha-icon></button></div>' +
       '<div class="meters">' + channels.map(this._renderChannel.bind(this)).join("") + '</div></ha-card>' +
       (this._dialog ? this._renderDialog(channels) : "");
     this.shadowRoot.innerHTML = html;
@@ -294,7 +295,7 @@ class WaterMeterCard extends HTMLElement {
       '<h2>Корректировки показаний</h2><div class="note">Для сохранения корректировки в устройстве нажмите одновременно кнопку пробуждения счетчика на счетчике и кнопку сохранить в устройстве на этой форме.</div>' +
       '<table><thead><tr><th></th><th>Новое значение</th><th>Текущее значение</th><th>Корректировка</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="actions"><button class="cancel" type="button" ' + (this._busy ? "disabled" : "") + '>Сохранить в HA</button>' +
-      '<button class="confirm" type="button" ' + (this._busy ? "disabled" : "") + '>' + (this._busy ? "Ожидание…" : "Сохранить в устройстве") + '</button></div></section></div>';
+      '<button class="confirm" type="button" ' + (!channels.some(this._canWriteChannel.bind(this)) || this._busy ? "disabled" : "") + '>' + (this._busy ? "Ожидание…" : "Сохранить в устройстве") + '</button></div></section></div>';
   }
 
   async _adjust(entityId, direction) {
@@ -443,7 +444,6 @@ class WaterMeterCardEditor extends HTMLElement {
       this._forms[key].hass = value;
     }, this);
     if (!this._forms.common) this._createForm();
-    else this._refreshEntitySchemas();
   }
 
   setConfig(config) {
@@ -486,7 +486,7 @@ class WaterMeterCardEditor extends HTMLElement {
       {name: "color", label: "Цвет иконки", selector: {color_rgb: {}}},
       {name: "sensor", label: "Сенсор показаний", selector: this._entitySelector("sensor", deviceId)},
       {name: "number", label: "Исходный сенсор прибора", selector: this._entitySelector("number", deviceId)},
-      {name: "correction", label: "Корректировка", selector: this._entitySelector("input_number", deviceId)},
+      {name: "correction", label: "Корректировка", selector: this._entitySelector("input_number")},
       {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", selector: {boolean: {}}}
     ];
   }
@@ -596,14 +596,8 @@ class WaterMeterCardEditor extends HTMLElement {
     const commonSchema = this._commonSchema();
     this._setForm(this._forms.common, "common", commonSchema, this._formData(commonSchema, this._config));
     const channelsRoot = this.shadowRoot.getElementById("channels");
-    const currentIds = new Set(this._config.channels.map(function (channel) { return channel.id; }));
-    Object.keys(this._forms).forEach(function (key) {
-      if (key.indexOf("channel-") === 0 && !currentIds.has(key.slice(8))) {
-        delete this._forms[key];
-        delete this._formDataCache[key];
-      }
-    }, this);
-
+    this._formDataCache = {};
+    this._forms = {common: this._forms.common};
     channelsRoot.innerHTML = "";
     this._config.channels.forEach(function (channel, index) {
       const formKey = "channel-" + index;
