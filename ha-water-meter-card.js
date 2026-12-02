@@ -463,7 +463,7 @@ class WaterMeterCardEditor extends HTMLElement {
     const entities = this._hass && this._hass.entities ? this._hass.entities : {};
     const includeEntities = deviceId ? Object.keys(entities).filter(function (entityId) {
       const entry = entities[entityId];
-      return !!entry && entry.device_id === deviceId && entityId.indexOf(domain + ".") === 0;
+      return !!entry && entry.device_id === deviceId && (!domain || entityId.indexOf(domain + ".") === 0);
     }) : [];
     return {entity: {include_entities: includeEntities}};
   }
@@ -493,7 +493,7 @@ class WaterMeterCardEditor extends HTMLElement {
       {name: "icon", label: "Иконка", required: false, selector: {icon: {}}},
       {name: "color", label: "Цвет иконки", required: false, selector: {color_rgb: {}}},
       {name: "sensor", label: "Сенсор показаний", required: false, selector: this._entitySelector("sensor", deviceId, false)},
-      {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, required: false, selector: this._entitySelector("number", deviceId, true)},
+      {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, required: false, selector: this._entitySelector(null, deviceId, true)},
       {name: "correction", label: "Корректировка", required: false, selector: this._entitySelector("input_number")},
       {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", required: false, selector: {boolean: {}}}
     ];
