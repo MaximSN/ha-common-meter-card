@@ -470,17 +470,17 @@ class WaterMeterCardEditor extends HTMLElement {
   _commonSchema() {
     const deviceSelector = {device: {}};
     return [
-      {name: "name", label: "Название карточки", selector: {text: {}}},
-      {name: "device_id", label: "Устройство Home Assistant", selector: deviceSelector},
-      {name: "battery_sensor", label: "Сенсор батареи", disabled: !this._config.device_id, selector: this._entitySelector("sensor", this._config.device_id)},
-      {name: "signal_sensor", label: "Сенсор уровня сигнала", disabled: !this._config.device_id, selector: this._entitySelector("sensor", this._config.device_id)},
-      {name: "secondary_info", label: "Дополнительная информация", selector: {select: {mode: "dropdown", options: [
+      {name: "name", label: "Название карточки", required: false, selector: {text: {}}},
+      {name: "device_id", label: "Устройство Home Assistant", required: false, selector: deviceSelector},
+      {name: "battery_sensor", label: "Сенсор батареи", disabled: !this._config.device_id, required: false, selector: this._entitySelector("sensor", this._config.device_id)},
+      {name: "signal_sensor", label: "Сенсор уровня сигнала", disabled: !this._config.device_id, required: false, selector: this._entitySelector("sensor", this._config.device_id)},
+      {name: "secondary_info", label: "Дополнительная информация", required: false, selector: {select: {mode: "dropdown", options: [
         {value: "last-changed", label: "Last changed"},
         {value: "last-updated", label: "Last updated"},
         {value: "entity-id", label: "Entity ID"},
         {value: "none", label: "Не показывать"}
       ]}}},
-      {name: "show_battery_signal_values", label: "Показывать числовые значения заряда батареи и уровня сигнала", selector: {boolean: {}}}
+      {name: "show_battery_signal_values", label: "Показывать числовые значения заряда батареи и уровня сигнала", required: false, selector: {boolean: {}}}
     ];
   }
 
@@ -488,13 +488,13 @@ class WaterMeterCardEditor extends HTMLElement {
     const deviceId = this._config.device_id;
     return [
       {name: "name", label: "Название канала", selector: {text: {}}},
-      {name: "meter", label: "Номер счётчика", selector: {text: {}}},
-      {name: "icon", label: "Иконка", selector: {icon: {}}},
-      {name: "color", label: "Цвет иконки", selector: {color_rgb: {}}},
-      {name: "sensor", label: "Сенсор показаний", disabled: !deviceId, selector: this._entitySelector("sensor", deviceId)},
-      {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, selector: this._entitySelector("number", deviceId)},
-      {name: "correction", label: "Корректировка", selector: this._entitySelector("input_number")},
-      {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", selector: {boolean: {}}}
+      {name: "meter", label: "Номер счётчика", required: false, selector: {text: {}}},
+      {name: "icon", label: "Иконка", required: false, selector: {icon: {}}},
+      {name: "color", label: "Цвет иконки", required: false, selector: {color_rgb: {}}},
+      {name: "sensor", label: "Сенсор показаний", disabled: !deviceId, required: false, selector: this._entitySelector("sensor", deviceId)},
+      {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, required: false, selector: this._entitySelector("number", deviceId)},
+      {name: "correction", label: "Корректировка", required: false, selector: this._entitySelector("input_number")},
+      {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", required: false, selector: {boolean: {}}}
     ];
   }
 
