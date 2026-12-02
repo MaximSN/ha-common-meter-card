@@ -460,11 +460,18 @@ class WaterMeterCardEditor extends HTMLElement {
   _entitySelector(domain, deviceId, deviceScoped) {
     if (domain === "input_number") return {entity: {filter: {domain: domain}}};
     if (!deviceScoped) return {entity: {filter: {domain: domain}}};
-    const entities = this._hass && this._hass.entities ? this._hass.entities : {};
-    const includeEntities = deviceId ? Object.keys(entities).filter(function (entityId) {
-      const entry = entities[entityId];
-      return !!entry && entry.device_id === deviceId && (!domain || entityId.indexOf(domain + ".") === 0);
-    }) : [];
+    const entities = this._hass && this._hass.entities ? this._hass.entities : [];
+    const includeEntities = deviceId ? (Array.isArray(entities)
+      ? entities.filter(function (entry) {
+        return !!entry && entry.device_id === deviceId && !!entry.entity_id &&
+          (!domain || entry.entity_id.indexOf(domain + ".") === 0);
+      }).map(function (entry) {
+        return entry.entity_id;
+      })
+      : Object.keys(entities).filter(function (entityId) {
+        const entry = entities[entityId];
+        return !!entry && entry.device_id === deviceId && (!domain || entityId.indexOf(domain + ".") === 0);
+      })) : [];
     return {entity: {include_entities: includeEntities}};
   }
 
