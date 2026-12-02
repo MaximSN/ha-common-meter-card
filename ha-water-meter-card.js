@@ -583,7 +583,9 @@ class WaterMeterCardEditor extends HTMLElement {
   }
 
   _updateConfig(changes) {
-    this._config = Object.assign({}, this._config, changes);
+    const nextConfig = Object.assign({}, this._config, changes);
+    if (sameValue(this._config, nextConfig)) return;
+    this._config = nextConfig;
     this.dispatchEvent(new CustomEvent("config-changed", {
       detail: {config: this._config},
       bubbles: true,
@@ -593,7 +595,14 @@ class WaterMeterCardEditor extends HTMLElement {
 
   _refreshEntitySchemas() {
     if (!this._forms.common) return;
-    this._renderForms();
+    const commonSchema = this._commonSchema();
+    if (!sameValue(this._forms.common.schema || [], commonSchema)) this._forms.common.schema = commonSchema;
+    Object.keys(this._forms).forEach(function (key) {
+      if (key.indexOf("channel-") !== 0) return;
+      const form = this._forms[key];
+      const schema = this._channelSchema();
+      if (form && !sameValue(form.schema || [], schema)) form.schema = schema;
+    }, this);
   }
 
   _renderForms() {
