@@ -154,7 +154,6 @@ class CommonMeterCard extends HTMLElement {
       !!channel.correctionEntity &&
       channel.value != null &&
       channel.correction != null &&
-      channel.coefficient != null &&
       channel.writeValue != null;
   }
 
