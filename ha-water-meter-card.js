@@ -40,6 +40,8 @@ function sameValue(a, b) {
 
 function normalizeConfig(config) {
   const result = Object.assign({}, config || {});
+  if (!Object.prototype.hasOwnProperty.call(result, "secondary_info")) result.secondary_info = CARD_DEFAULTS.secondary_info;
+  if (!Object.prototype.hasOwnProperty.call(result, "show_battery_signal_values")) result.show_battery_signal_values = CARD_DEFAULTS.show_battery_signal_values;
   if (!Array.isArray(result.channels)) result.channels = [];
   result.channels = result.channels.map(function (channel, index) {
     return Object.assign({id: "channel-" + index}, channel || {});
@@ -465,8 +467,8 @@ class WaterMeterCardEditor extends HTMLElement {
     return [
       {name: "name", label: "Название карточки", selector: {text: {}}},
       {name: "device_id", label: "Устройство Home Assistant", selector: deviceSelector},
-      {name: "battery_sensor", label: "Сенсор батареи", selector: this._entitySelector("sensor", this._config.device_id)},
-      {name: "signal_sensor", label: "Сенсор уровня сигнала", selector: this._entitySelector("sensor", this._config.device_id)},
+      {name: "battery_sensor", label: "Сенсор батареи", disabled: !this._config.device_id, selector: this._entitySelector("sensor", this._config.device_id)},
+      {name: "signal_sensor", label: "Сенсор уровня сигнала", disabled: !this._config.device_id, selector: this._entitySelector("sensor", this._config.device_id)},
       {name: "secondary_info", label: "Дополнительная информация", selector: {select: {mode: "dropdown", options: [
         {value: "last-changed", label: "Last changed"},
         {value: "last-updated", label: "Last updated"},
@@ -484,8 +486,8 @@ class WaterMeterCardEditor extends HTMLElement {
       {name: "meter", label: "Номер счётчика", selector: {text: {}}},
       {name: "icon", label: "Иконка", selector: {icon: {}}},
       {name: "color", label: "Цвет иконки", selector: {color_rgb: {}}},
-      {name: "sensor", label: "Сенсор показаний", selector: this._entitySelector("sensor", deviceId)},
-      {name: "number", label: "Исходный сенсор прибора", selector: this._entitySelector("number", deviceId)},
+      {name: "sensor", label: "Сенсор показаний", disabled: !deviceId, selector: this._entitySelector("sensor", deviceId)},
+      {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, selector: this._entitySelector("number", deviceId)},
       {name: "correction", label: "Корректировка", selector: this._entitySelector("input_number")},
       {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", selector: {boolean: {}}}
     ];
@@ -548,8 +550,8 @@ class WaterMeterCardEditor extends HTMLElement {
       const nextDevice = values.device_id || "";
       if (previousDevice !== nextDevice) {
         const detected = this._detectDeviceSensors(nextDevice);
-        if (!values.battery_sensor) values.battery_sensor = detected.battery || "";
-        if (!values.signal_sensor) values.signal_sensor = detected.signal || "";
+        values.battery_sensor = detected.battery || "";
+        values.signal_sensor = detected.signal || "";
       }
       this._updateConfig(values);
       if (previousDevice !== nextDevice) this._renderForms();
