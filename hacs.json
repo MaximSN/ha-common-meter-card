@@ -1,6 +1,6 @@
 {
-  "name": "Water Meter Card",
+  "name": "Common Meter Card",
   "content_in_root": true,
-  "filename": "ha-water-meter-card.js",
+  "filename": "ha-common-meter-card.js",
   "render_readme": true
 }
