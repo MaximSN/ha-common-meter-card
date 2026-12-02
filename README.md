@@ -1,6 +1,8 @@
 # Common Meter Card
 
 Универсальная карточка Home Assistant для отображения и корректировки показаний любых счётчиков: воды, электричества, газа и других приборов учёта.
+<img width="1124" height="1154" alt="Снимок экрана 2026-12-02 235854 (edited) 1" src="https://github.com/user-attachments/assets/72d567fa-a5cf-4564-8c69-1092089e52a5" />
+<img width="1208" height="640" alt="Снимок экрана 2026-12-03 001245 (edited)" src="https://github.com/user-attachments/assets/cc138ca6-89c6-46f9-a822-35cadddaf4b5" />
 
 ## Установка
 
