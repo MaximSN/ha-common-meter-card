@@ -487,7 +487,7 @@ class WaterMeterCardEditor extends HTMLElement {
   _channelSchema() {
     const deviceId = this._config.device_id;
     return [
-      {name: "name", label: "Название канала", selector: {text: {}}},
+      {name: "name", label: "Название канала", required: false, selector: {text: {}}},
       {name: "meter", label: "Номер счётчика", required: false, selector: {text: {}}},
       {name: "icon", label: "Иконка", required: false, selector: {icon: {}}},
       {name: "color", label: "Цвет иконки", required: false, selector: {color_rgb: {}}},
