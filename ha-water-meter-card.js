@@ -446,6 +446,7 @@ class WaterMeterCardEditor extends HTMLElement {
       this._forms[key].hass = value;
     }, this);
     if (!this._forms.common) this._createForm();
+    else this._refreshEntitySchemas();
   }
 
   setConfig(config) {
@@ -608,10 +609,10 @@ class WaterMeterCardEditor extends HTMLElement {
   _renderForms() {
     if (!this._forms.common || !this._hass) return;
     this._renderingForms = true;
+    this._formDataCache = {};
     const commonSchema = this._commonSchema();
     this._setForm(this._forms.common, "common", commonSchema, this._formData(commonSchema, this._config));
     const channelsRoot = this.shadowRoot.getElementById("channels");
-    this._formDataCache = {};
     this._forms = {common: this._forms.common};
     channelsRoot.innerHTML = "";
     this._config.channels.forEach(function (channel, index) {
