@@ -302,7 +302,7 @@ class CommonMeterCard extends HTMLElement {
     return '<div class="backdrop"><section class="dialog" role="dialog" aria-modal="true" aria-label="Корректировки показаний">' +
       '<h2>Корректировки показаний</h2><div class="note">Для сохранения корректировки в устройстве нажмите одновременно кнопку пробуждения счетчика на счетчике и кнопку сохранить в устройстве на этой форме.</div>' +
       '<table><thead><tr><th></th><th>Новое значение</th><th>Текущее значение</th><th>Корректировка</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="actions"><button class="cancel" type="button" ' + (this._busy ? "disabled" : "") + '>Сохранить в HA</button>' +
+      '<div class="actions"><button class="cancel" type="button" ' + (this._busy ? "disabled" : "") + '>Закрыть</button>' +
       '<button class="confirm" type="button" ' + (!channels.some(this._canWriteChannel.bind(this)) || this._busy ? "disabled" : "") + '>' + (this._busy ? "Ожидание…" : "Сохранить в устройстве") + '</button></div></section></div>';
   }
 
