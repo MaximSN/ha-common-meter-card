@@ -103,9 +103,11 @@ class CommonMeterCard extends HTMLElement {
     const sensor = channel.sensor || "";
     const numberEntity = channel.number || "";
     const correctionEntity = channel.correction || "";
+    const initialValueEntity = channel.initial_value || "";
     const value = numberValue(this._hass, sensor);
     const correction = correctionEntity ? numberValue(this._hass, correctionEntity) : null;
     const nativeValue = numberValue(this._hass, numberEntity);
+    const initialValue = initialValueEntity ? numberValue(this._hass, initialValueEntity) : 0;
     const configuredCoefficient = channel.coefficient === undefined || channel.coefficient === null || channel.coefficient === ""
       ? 1
       : Number(channel.coefficient);
@@ -129,6 +131,8 @@ class CommonMeterCard extends HTMLElement {
       sensor: sensor,
       numberEntity: numberEntity,
       correctionEntity: correctionEntity,
+      initialValueEntity: initialValueEntity,
+      initialValue: initialValue,
       allowDeviceCorrection: channel.allow_device_correction === true,
       value: value,
       correction: correction,
@@ -139,7 +143,7 @@ class CommonMeterCard extends HTMLElement {
       coefficient: validCoefficient,
       displayCorrection: validCoefficient == null || correction == null ? null : correction * validCoefficient,
       newValue: value,
-      currentValue: nativeValue == null || validCoefficient == null ? null : nativeValue * validCoefficient,
+      currentValue: nativeValue == null || initialValue == null || validCoefficient == null ? null : (initialValue + nativeValue) * validCoefficient,
       writeValue: nativeValue == null || correction == null ? null : roundValue(nativeValue + correction),
       unit: sensorState && sensorState.attributes ? sensorState.attributes.unit_of_measurement || "" : "",
       lastChanged: sensorState ? sensorState.last_changed || "" : "",
@@ -161,7 +165,7 @@ class CommonMeterCard extends HTMLElement {
     if (!this.shadowRoot || !this._config || !this._hass) return;
     const config = this._config;
     const channels = config.channels.map(this._channel.bind(this)).filter(function (channel) {
-      return !!(channel.name || channel.meter || channel.sensor || channel.numberEntity || channel.correctionEntity);
+      return !!(channel.name || channel.meter || channel.sensor || channel.numberEntity || channel.correctionEntity || channel.initialValueEntity);
     });
     const battery = numberValue(this._hass, config.battery_sensor);
     const signal = numberValue(this._hass, config.signal_sensor);
@@ -505,6 +509,7 @@ class CommonMeterCardEditor extends HTMLElement {
       {name: "number", label: "Исходный сенсор прибора", disabled: !deviceId, required: false, selector: this._entitySelector(null, deviceId, true)},
       {name: "coefficient", label: "Коэффициент пересчёта для отображения", required: false, selector: {number: {min: 0.000001, max: 1000000, step: 0.000001, mode: "box"}}},
       {name: "correction", label: "Корректировка", required: false, selector: this._entitySelector("input_number")},
+      {name: "initial_value", label: "Начальное значение", required: false, selector: this._entitySelector("input_number")},
       {name: "allow_device_correction", label: "Разрешить применение корректировки в приборе", required: false, selector: {boolean: {}}}
     ];
   }
@@ -515,7 +520,7 @@ class CommonMeterCardEditor extends HTMLElement {
       '<style>' +
       ':host{display:block}.editor-section{display:block;margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--divider-color)}' +
       '.editor-section h3{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--primary-text-color)}' +
-      '.channel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.remove-channel{border:0;background:transparent;color:var(--error-color);cursor:pointer;padding:6px}.remove-channel ha-icon{--mdc-icon-size:20px}' +
+      '.channel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.remove-channel{border:0;background:transparent;color:var(--error-color);cursor:pointer;padding:6px}.remove-channel ha-icon{color:var(--error-color);--mdc-icon-size:20px}' +
       '#add-channel{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 0 18px;border:1px solid var(--divider-color);border-radius:50%;background:var(--secondary-background-color);color:var(--primary-text-color);font-size:26px;cursor:pointer}' +
       '</style><section class="editor-section"><h3>Общие настройки</h3><ha-form id="common"></ha-form></section>' +
       '<div id="channels"></div><button id="add-channel" type="button" aria-label="Добавить канал">+</button>';
@@ -542,6 +547,7 @@ class CommonMeterCardEditor extends HTMLElement {
         number: "",
         coefficient: 1,
         correction: "",
+        initial_value: "",
         allow_device_correction: false
       });
       this._updateConfig({channels: channels});
