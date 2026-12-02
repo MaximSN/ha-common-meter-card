@@ -685,6 +685,6 @@ if (!customElements.get("ha-common-meter-card-editor")) {
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "ha-common-meter-card",
-  name: "Universal Meter Card",
+  name: "Common Meter Card",
   description: "Универсальная карточка счётчиков с несколькими каналами и корректировками."
 });
